@@ -60,7 +60,7 @@ public class AdocaoService {
         }
     }
 
-    public Adocao registrarAdocao(Adocao adocao) {
+        public Adocao registrarAdocao(Adocao adocao) {
         if (adocao == null) {
             throw new NegocioException("Os dados da adoção devem ser informados.");
         }
@@ -81,39 +81,57 @@ public class AdocaoService {
         if (!"S".equalsIgnoreCase(cao.getAtivo())) {
             throw new NegocioException("Este cão está inativo no sistema.");
         }
-        if (adocaoDAO.existeAdocaoAtivaParaCao(cao.getIdCao())) {
-            throw new NegocioException("Já existe uma adoção ativa registrada para este cão.");
+
+        boolean isNovaAdocao = (adocao.getIdAdocao() <= 0);
+
+        // RN8: Só bloqueia se for uma NOVA adoção para um cão que já possui processo/adoção ativa
+        if (isNovaAdocao && adocaoDAO.existeAdocaoAtivaParaCao(cao.getIdCao())) {
+            throw new NegocioException("Já existe uma adoção ativa ou em andamento registrada para este cão.");
         }
 
-        // Executa todas as Strategies de elegibilidade
-        for (int i = 0; i < regrasElegibilidade.size(); i++) {
-            regrasElegibilidade.get(i).validar(cao, tutor, adocao);
+        // Executa todas as Strategies de elegibilidade (exceto quando estiver apenas cancelando)
+        if (!"Cancelada".equalsIgnoreCase(adocao.getSituacao())) {
+            for (int i = 0; i < regrasElegibilidade.size(); i++) {
+                regrasElegibilidade.get(i).validar(cao, tutor, adocao);
+            }
         }
 
-        if (adocao.getDataAdocao() == null) {
-            adocao.setDataAdocao(LocalDate.now());
-        }
-        if (adocao.getTermoAssinado() == null || adocao.getTermoAssinado().trim().isEmpty()) {
-            adocao.setTermoAssinado("N");
-        }
         if (adocao.getSituacao() == null || adocao.getSituacao().trim().isEmpty()) {
-            adocao.setSituacao("Concluída");
+            adocao.setSituacao("Em Andamento");
         }
 
-        // Aplica transição via padrão State
-        EstadoAdocaoCao estadoAtual = EstadoAdocaoFactory.obterEstado(cao);
-        if ("Concluída".equalsIgnoreCase(adocao.getSituacao())) {
-            estadoAtual.concluirAdocao(cao);
+        // RN11: Obriga concordar com o Termo de Responsabilidade
+        if (!"Cancelada".equalsIgnoreCase(adocao.getSituacao())
+                && !"S".equalsIgnoreCase(adocao.getTermoAssinado())) {
+            throw new NegocioException("É obrigatório marcar a concordância com o Termo de Responsabilidade (RN11).");
+        }
+
+        if ("Em Andamento".equalsIgnoreCase(adocao.getSituacao())) {
+            if (adocao.getDataAssinatura() == null) {
+                adocao.setDataAssinatura(LocalDate.now());
+            }
+            adocao.setDataAdocao(null);
+            cao.setStatusAdocao("Em processo");
+        } else if ("Concluída".equalsIgnoreCase(adocao.getSituacao())) {
+            if (adocao.getDataAssinatura() == null) {
+                adocao.setDataAssinatura(LocalDate.now());
+            }
+            adocao.setDataAdocao(LocalDate.now());
+            cao.setStatusAdocao("Adotado");
+        } else if ("Cancelada".equalsIgnoreCase(adocao.getSituacao())) {
+            cao.setStatusAdocao("Disponível");
+        }
+
+        if (isNovaAdocao) {
+            adocao = adocaoDAO.salvar(adocao);
         } else {
-            estadoAtual.iniciarProcesso(cao);
+            adocaoDAO.atualizar(adocao);
         }
 
-        Adocao salva = adocaoDAO.salvar(adocao);
         caoDAO.atualizar(cao);
+        notificarObservers("adocao", adocao.getIdAdocao(), "Adoção #" + adocao.getIdAdocao() + " -> " + adocao.getSituacao());
 
-        notificarObservers("adocao", salva.getIdAdocao(), "Adoção registrada (" + salva.getSituacao() + ")");
-
-        return salva;
+        return adocao;
     }
 
     public Devolucao registrarDevolucao(Devolucao devolucao) {
