@@ -97,7 +97,6 @@ public class AdocaoPresenter implements EventoSistemaObserver {
         view.getBtnSalvar().addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                // Se há uma adoção "Em Andamento" selecionada na tabela, atualiza o status escolhido no combo
                 if (adocaoSelecionada != null && "Em Andamento".equalsIgnoreCase(adocaoSelecionada.getSituacao())) {
                     atualizarStatusAdocaoEmAndamento();
                 } else {
@@ -112,13 +111,6 @@ public class AdocaoPresenter implements EventoSistemaObserver {
                 adocaoSelecionada = null;
                 view.getTblAdocoes().clearSelection();
                 setEstado(new AdocaoEstadoInclusao(AdocaoPresenter.this));
-            }
-        });
-
-        view.getBtnSalvar().addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                estadoAtual.salvar();
             }
         });
 
@@ -364,14 +356,17 @@ public class AdocaoPresenter implements EventoSistemaObserver {
         }
 
         String dataAdocaoTexto = view.getTxtDataAdocao().getText();
+
         if (dataAdocaoTexto != null && !dataAdocaoTexto.trim().isEmpty()) {
             try {
                 adocao.setDataAdocao(LocalDate.parse(dataAdocaoTexto.trim(), formatter));
             } catch (DateTimeParseException ex) {
                 throw new NegocioException("Data de adoção inválida. Use o formato dd/MM/aaaa.");
             }
-        } else {
+        } else if ("Concluída".equalsIgnoreCase((String) view.getCbStatus().getSelectedItem())) {
             adocao.setDataAdocao(LocalDate.now());
+        } else {
+            adocao.setDataAdocao(null);
         }
 
         adocao.setSituacao((String) view.getCbStatus().getSelectedItem());

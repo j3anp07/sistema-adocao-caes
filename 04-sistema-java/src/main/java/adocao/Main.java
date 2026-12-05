@@ -1,6 +1,7 @@
 package adocao;
 
-import adocao.mock.InMemorySeeder;
+import adocao.dao.*;
+import adocao.dao.jdbc.*;
 import adocao.observer.AuditoriaObserver;
 import adocao.presenter.LoginPresenter;
 import adocao.presenter.PrincipalPresenter;
@@ -26,42 +27,50 @@ public class Main {
         }
 
         SwingUtilities.invokeLater(() -> {
-            InMemorySeeder seeder = new InMemorySeeder();
-            iniciarFluxoLogin(seeder);
+            iniciarFluxoLogin();
         });
     }
 
-    private static void iniciarFluxoLogin(InMemorySeeder seeder) {
+    private static void iniciarFluxoLogin() {
+        EnderecoDAO enderecoDAO = new EnderecoJdbcDAO();
+        PessoaDAO pessoaDAO = new PessoaJdbcDAO();
+        FuncionarioDAO funcionarioDAO = new FuncionarioJdbcDAO();
+        ContaAcessoDAO contaAcessoDAO = new ContaAcessoJdbcDAO();
+        TutorDAO tutorDAO = new TutorJdbcDAO();
+        AvaliacaoTutorDAO avaliacaoTutorDAO = new AvaliacaoTutorJdbcDAO();
+        CaoDAO caoDAO = new CaoJdbcDAO();
+        AdocaoDAO adocaoDAO = new AdocaoJdbcDAO();
+        DevolucaoDAO devolucaoDAO = new DevolucaoJdbcDAO();
+        ItemEssencialDAO itemEssencialDAO = new ItemEssencialJdbcDAO();
+        RegistroMedicoDAO registroMedicoDAO = new RegistroMedicoJdbcDAO();
+        AnexoMedicoDAO anexoMedicoDAO = new AnexoMedicoJdbcDAO();
+        RegistroAlteracoesDAO registroAlteracoesDAO = new RegistroAlteracoesJdbcDAO();
+
         AutenticacaoFuncionarioService authService = new AutenticacaoFuncionarioService(
-                seeder.getFuncionarioDAO(),
-                seeder.getContaAcessoDAO(),
-                seeder.getRegistroAlteracoesDAO()
+                funcionarioDAO,
+                contaAcessoDAO,
+                registroAlteracoesDAO
         );
 
-        CaoService caoService = new CaoService(seeder.getCaoDAO());
+        CaoService caoService = new CaoService(caoDAO);
 
         TutorService tutorService = new TutorService(
-                seeder.getEnderecoDAO(),
-                seeder.getPessoaDAO(),
-                seeder.getTutorDAO(),
-                seeder.getAvaliacaoTutorDAO()
+                enderecoDAO,
+                pessoaDAO,
+                tutorDAO,
+                avaliacaoTutorDAO
         );
 
-        AdocaoService adocaoService = new AdocaoService(
-                seeder.getAdocaoDAO(),
-                seeder.getCaoDAO(),
-                seeder.getTutorDAO(),
-                seeder.getDevolucaoDAO()
-        );
+        AdocaoService adocaoService = new AdocaoService(adocaoDAO, caoDAO, tutorDAO, devolucaoDAO, funcionarioDAO);
 
         RegistroMedicoService registroMedicoService = new RegistroMedicoService(
-                seeder.getRegistroMedicoDAO(),
-                seeder.getAnexoMedicoDAO(),
-                seeder.getItemEssencialDAO(),
-                seeder.getCaoDAO()
+                registroMedicoDAO,
+                anexoMedicoDAO,
+                itemEssencialDAO,
+                caoDAO
         );
 
-        AuditoriaObserver auditoriaObserver = new AuditoriaObserver(seeder.getRegistroAlteracoesDAO());
+        AuditoriaObserver auditoriaObserver = new AuditoriaObserver(registroAlteracoesDAO);
         adocaoService.adicionarObserver(auditoriaObserver);
 
         LoginView loginView = new LoginView();
@@ -75,14 +84,14 @@ public class Main {
                     adocaoService,
                     registroMedicoService,
                     authService,
-                    seeder.getTutorDAO(),
-                    seeder.getPessoaDAO(),
-                    seeder.getEnderecoDAO(),
-                    seeder.getFuncionarioDAO(),
-                    seeder.getContaAcessoDAO(),
-                    seeder.getRegistroMedicoDAO(),
-                    seeder.getRegistroAlteracoesDAO(),
-                    () -> iniciarFluxoLogin(seeder)
+                    tutorDAO,
+                    pessoaDAO,
+                    enderecoDAO,
+                    funcionarioDAO,
+                    contaAcessoDAO,
+                    registroMedicoDAO,
+                    registroAlteracoesDAO,
+                    Main::iniciarFluxoLogin
             );
             principalView.setVisible(true);
         });

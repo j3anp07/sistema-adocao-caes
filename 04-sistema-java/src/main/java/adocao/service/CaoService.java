@@ -84,14 +84,17 @@ public class CaoService {
         if (cao.getNome() == null || cao.getNome().trim().isEmpty()) {
             throw new NegocioException("O nome do cão é obrigatório.");
         }
+        if (cao.getRaca() == null || cao.getRaca().trim().isEmpty()) {
+            throw new NegocioException("A raça do cão é obrigatória (informe a raça ou 'SRD').");
+        }
         if (cao.getSexo() == null || (!cao.getSexo().equals("M") && !cao.getSexo().equals("F"))) {
             throw new NegocioException("O sexo do cão deve ser 'M' ou 'F'.");
         }
         if (cao.getIdade() < 0) {
             throw new NegocioException("A idade do cão não pode ser negativa.");
         }
-        if (cao.getPorte() == null || cao.getPorte().trim().isEmpty()) {
-            throw new NegocioException("O porte do cão é obrigatório.");
+        if (cao.getPorte() == null || (!cao.getPorte().equals("P") && !cao.getPorte().equals("M") && !cao.getPorte().equals("G"))) {
+            throw new NegocioException("O porte do cão deve ser 'P', 'M' ou 'G'.");
         }
         if (cao.getPeso() != null && cao.getPeso() <= 0) {
             throw new NegocioException("O peso do cão deve ser maior que zero.");

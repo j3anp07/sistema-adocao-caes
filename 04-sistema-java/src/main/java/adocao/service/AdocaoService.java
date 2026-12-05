@@ -3,11 +3,13 @@ package adocao.service;
 import adocao.dao.AdocaoDAO;
 import adocao.dao.CaoDAO;
 import adocao.dao.DevolucaoDAO;
+import adocao.dao.FuncionarioDAO;
 import adocao.dao.TutorDAO;
 import adocao.exception.NegocioException;
 import adocao.model.Adocao;
 import adocao.model.Cao;
 import adocao.model.Devolucao;
+import adocao.model.Funcionario;
 import adocao.model.Tutor;
 import adocao.observer.EventoSistemaObserver;
 import adocao.state.EstadoAdocaoCao;
@@ -27,6 +29,7 @@ public class AdocaoService {
     private final CaoDAO caoDAO;
     private final TutorDAO tutorDAO;
     private final DevolucaoDAO devolucaoDAO;
+    private final FuncionarioDAO funcionarioDAO;
 
     private final List<RegraElegibilidadeAdocao> regrasElegibilidade;
     private final List<EventoSistemaObserver> observers;
@@ -34,11 +37,13 @@ public class AdocaoService {
     public AdocaoService(AdocaoDAO adocaoDAO,
                          CaoDAO caoDAO,
                          TutorDAO tutorDAO,
-                         DevolucaoDAO devolucaoDAO) {
+                         DevolucaoDAO devolucaoDAO,
+                         FuncionarioDAO funcionarioDAO) {
         this.adocaoDAO = adocaoDAO;
         this.caoDAO = caoDAO;
         this.tutorDAO = tutorDAO;
         this.devolucaoDAO = devolucaoDAO;
+        this.funcionarioDAO = funcionarioDAO;
 
         this.regrasElegibilidade = new ArrayList<RegraElegibilidadeAdocao>();
         this.regrasElegibilidade.add(new RegraAptidaoTutorStrategy());
@@ -60,7 +65,7 @@ public class AdocaoService {
         }
     }
 
-        public Adocao registrarAdocao(Adocao adocao) {
+    public Adocao registrarAdocao(Adocao adocao) {
         if (adocao == null) {
             throw new NegocioException("Os dados da adoção devem ser informados.");
         }
@@ -80,6 +85,14 @@ public class AdocaoService {
 
         if (!"S".equalsIgnoreCase(cao.getAtivo())) {
             throw new NegocioException("Este cão está inativo no sistema.");
+        }
+
+        // Garante autorização automática caso o funcionário responsável seja Gerente
+        if (adocao.getIdGerenteAutorizacao() == null && funcionarioDAO != null) {
+            Funcionario funcResponsavel = funcionarioDAO.buscarPorId(adocao.getIdFuncionario());
+            if (funcResponsavel != null && "Gerente".equalsIgnoreCase(funcResponsavel.getCargo())) {
+                adocao.setIdGerenteAutorizacao(funcResponsavel.getIdFuncionario());
+            }
         }
 
         boolean isNovaAdocao = (adocao.getIdAdocao() <= 0);

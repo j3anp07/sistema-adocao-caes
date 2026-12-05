@@ -1,6 +1,5 @@
 package adocao.presenter;
 
-
 import adocao.dao.ContaAcessoDAO;
 import adocao.dao.EnderecoDAO;
 import adocao.dao.FuncionarioDAO;
@@ -118,15 +117,16 @@ public class FuncionarioAuditoriaPresenter {
     private void salvar() {
         try {
             String nome = view.getTxtNome().getText().trim();
-            String cpf = view.getTxtCPF().getText().trim();
-            String telefone = view.getTxtTelefone().getText().trim();
+            String cpf = view.getTxtCPF().getText().replaceAll("\\D", "");
+            String telefoneLimpo = view.getTxtTelefone().getText().replaceAll("\\D", "");
+            String telefone = telefoneLimpo.isEmpty() ? null : telefoneLimpo;
             String email = view.getTxtEmail().getText().trim();
             String cargo = (String) view.getCbCargo().getSelectedItem();
             String login = view.getTxtLogin().getText().trim();
             String senha = new String(view.getTxtSenha().getPassword()).trim();
             String ativo = view.getChkAtivo().isSelected() ? "S" : "N";
 
-            if (nome.isEmpty() || cpf.replaceAll("\\D", "").length() != 11 || login.isEmpty()) {
+            if (nome.isEmpty() || cpf.length() != 11 || login.isEmpty()) {
                 throw new NegocioException("Nome, CPF válido (11 dígitos) e Login são obrigatórios.");
             }
 
@@ -138,7 +138,8 @@ public class FuncionarioAuditoriaPresenter {
                     throw new NegocioException("Já existe uma conta com este login.");
                 }
 
-                Endereco end = enderecoDAO.salvar(new Endereco(0, "Endereço Institucional", "S/N", "Centro", "Alegre", "ES", "29500-000", ""));
+                // CEP sem hífen (8 dígitos) para respeitar CHAR(8) do banco
+                Endereco end = enderecoDAO.salvar(new Endereco(0, "Endereço Institucional", "S/N", "Centro", "Alegre", "ES", "29500000", ""));
                 Pessoa p = pessoaDAO.salvar(new Pessoa(0, nome, cpf, LocalDate.of(1990, 1, 1), telefone, email, end.getIdEndereco()));
                 Funcionario f = authService.cadastrarFuncionario(new Funcionario(0, p.getIdPessoa(), cargo, null, LocalDate.now(), ativo, null, null));
                 contaAcessoDAO.salvar(new ContaAcesso(0, f.getIdFuncionario(), login, senha, ativo, 0, null));
@@ -238,13 +239,13 @@ public class FuncionarioAuditoriaPresenter {
             Pessoa p = pessoaDAO.buscarPorId(f.getIdPessoa());
             ContaAcesso c = contaAcessoDAO.buscarPorIdFuncionario(f.getIdFuncionario());
             model.addRow(new Object[]{
-                f.getIdFuncionario(),
-                p != null ? p.getNome() : "-",
-                p != null ? p.getCpf() : "-",
-                f.getCargo(),
-                c != null ? c.getLogin() : "-",
-                f.getCargo() != null ? f.getCargo().toUpperCase() : "-",
-                "S".equalsIgnoreCase(f.getAtivo()) ? "Sim" : "Não"
+                    f.getIdFuncionario(),
+                    p != null ? p.getNome() : "-",
+                    p != null ? p.getCpf() : "-",
+                    f.getCargo(),
+                    c != null ? c.getLogin() : "-",
+                    f.getCargo() != null ? f.getCargo().toUpperCase() : "-",
+                    "S".equalsIgnoreCase(f.getAtivo()) ? "Sim" : "Não"
             });
         }
     }

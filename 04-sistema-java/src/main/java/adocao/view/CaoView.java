@@ -135,7 +135,7 @@ public class CaoView extends javax.swing.JFrame {
         lblPorte.setText("Porte:");
 
         cbPorte.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        cbPorte.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Pequeno", "Médio", "Grande" }));
+        cbPorte.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "P", "M", "G" }));
 
         lblPeso.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         lblPeso.setText("Peso:");
