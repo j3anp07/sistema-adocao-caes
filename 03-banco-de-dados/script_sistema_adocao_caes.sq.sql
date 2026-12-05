@@ -14,8 +14,9 @@ SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,N
 -- -----------------------------------------------------
 -- Schema sistema_adocao_caes
 -- -----------------------------------------------------
-CREATE SCHEMA IF NOT EXISTS `sistema_adocao_caes` DEFAULT CHARACTER SET utf8 ;
-USE `sistema_adocao_caes` ;
+DROP SCHEMA IF EXISTS `sistema_adocao_caes`;
+CREATE SCHEMA IF NOT EXISTS `sistema_adocao_caes` DEFAULT CHARACTER SET utf8mb4;
+USE `sistema_adocao_caes`;
 
 -- -----------------------------------------------------
 -- Table `sistema_adocao_caes`.`endereco`
@@ -230,7 +231,7 @@ CREATE TABLE IF NOT EXISTS `sistema_adocao_caes`.`adocao` (
   `idCao` INT NOT NULL,
   `idTutor` INT NOT NULL,
   `idFuncionario` INT NOT NULL,
-  `dataAdocao` DATE NOT NULL,
+  `dataAdocao` DATE NULL,
   `termoAssinado` CHAR(1) NOT NULL,
   `dataAssinatura` DATE NOT NULL,
   `situacao` VARCHAR(20) NOT NULL DEFAULT 'Ativa',

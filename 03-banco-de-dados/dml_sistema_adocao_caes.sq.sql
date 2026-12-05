@@ -473,7 +473,7 @@ INSERT INTO `itemEssencial` (`nome`, `tipo`, `ativo`) VALUES
 -- 4. Tabela `pessoa` (200 registros - 100 para funcionários e 100 para tutores)
 -- -----------------------------------------------------------------------------
 INSERT INTO `pessoa` (`nome`, `cpf`, `dataNascimento`, `telefone`, `email`, `idEndereco`) VALUES
-('Eduardo Fernandes Barbosa', '10000003700', '1993-08-17', '(27) 99872-2392', 'usuario001@adocaocaes.org.br', 1),
+('Eduardo Fernandes Barbosa', '10000110111', '1993-08-17', '(27) 99872-2392', 'usuario001@adocaocaes.org.br', 1),
 ('Ana Pereira Ribeiro', '10000007455', '1972-06-18', '(27) 99325-1725', 'usuario002@adocaocaes.org.br', 2),
 ('Rodrigo Martins Costa', '10000011134', '2000-09-19', '(27) 98881-2735', 'usuario003@adocaocaes.org.br', 3),
 ('Lucas Souza Lima', '10000014826', '1974-12-17', '(27) 99045-9499', 'usuario004@adocaocaes.org.br', 4),
@@ -988,6 +988,10 @@ INSERT INTO `contaAcesso` (`idFuncionario`, `login`, `senhaHash`, `ativo`, `tent
 (98, 'func_098', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhW8', 'N', 0, NULL),
 (99, 'func_099', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhW9', 'N', 0, NULL),
 (100, 'func_100', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhW0', 'N', 0, NULL);
+
+USE `sistema_adocao_caes`;
+UPDATE `contaAcesso` SET `senhaHash` = '123', `tentativasFalhas` = 0,
+ `dataFimBloqueio` = NULL WHERE `login` IN ('func_001', 'func_021', 'func_051');
 
 -- -----------------------------------------------------------------------------
 -- 8. Tabela `registroMedico` (120 registros)
